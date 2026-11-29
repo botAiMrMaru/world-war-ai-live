@@ -79,7 +79,6 @@ const FEEDS = [
   ['Business Standard', 'india', 'https://www.business-standard.com/rss/markets-106.rss'],
   ['Google News', 'india', GN('(Nifty OR Sensex OR "Bank Nifty" OR FII OR RBI OR rupee)')],
   ['CNBC', 'global', 'https://www.cnbc.com/id/100727362/device/rss/rss.html'],
-  ['CNBC', 'global', 'https://www.cnbc.com/id/10000664/device/rss/rss.html'],
   ['Google News', 'global', GN('(stocks OR "Wall Street" OR "oil prices" OR "Federal Reserve" OR ECB OR "Bank of Japan")', 'hl=en-US&gl=US&ceid=US:en')],
   ['Reuters', 'global', GN('site:reuters.com (markets OR stocks OR oil OR economy)', 'hl=en-US&gl=US&ceid=US:en')],
   ['Al Jazeera', 'war', 'https://www.aljazeera.com/xml/rss/all.xml'],
@@ -161,14 +160,15 @@ async function videos() {
   const old = readOld('videos.json'); const items = [];
   for (const [grp, handle, name] of CHANNELS) {
     try {
-      const h = await (await get(`https://www.youtube.com/${handle}/live`)).text();
+      const h = await (await get(`https://www.youtube.com/${handle}/live`, { Cookie: 'CONSENT=YES+cb; SOCS=CAI' })).text();
       const v = (h.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || [])[1];
       const ch = (h.match(/"(?:channelId|externalId)":"(UC[\w-]{22})"/) || [])[1];
       const live = /"isLive(?:Now|Content)":true/.test(h);
       const title = dec((h.match(/<title>([^<]+)<\/title>/) || [])[1] || '').replace(/ - YouTube$/, '');
       let embed = null; // oEmbed answers 401 when the owner has disabled embedding
       if (v) { try { embed = (await get(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${v}&format=json`)).ok; } catch { } }
-      if (v || ch) items.push({ grp, name, handle, v: v || null, ch: ch || null, live: !!(v && live), embed, title });
+      const o = old?.items?.find(x => x.handle === handle);
+      if (v || ch) items.push({ grp, name, handle, v: v || null, ch: ch || o?.ch || null, live: !!(v && live), embed, title: v ? title : (o?.title || name + ' live'), vLast: v || o?.v || o?.vLast || null });
       else throw new Error('no id');
     } catch (e) { const o = old?.items?.find(x => x.handle === handle); if (o) items.push(o); }
     await sleep(250);

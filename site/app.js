@@ -194,15 +194,18 @@ function renderTV() {
   if (!curVid) curVid = items[0];
   $('#tv-chips').innerHTML = items.map((x, i) => `<button data-i="${i}" class="${curVid && x.handle === curVid.handle ? 'on' : ''}">${x.live ? '🔴 ' : ''}${esc(x.name)}</button>`).join('');
   $('#tv-chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; curVid = items[+b.dataset.i]; renderTV(); play(); };
-  if (curVid) $('#tv-note').innerHTML = `${esc(curVid.title || curVid.name)}${curVid.embed === false ? ' · <b>this channel blocks embedding</b>' : ''} · <a href="https://www.youtube.com/${curVid.v ? 'watch?v=' + curVid.v : curVid.handle + '/live'}" target="_blank" rel="noopener">Open on YouTube</a>`;
+  if (curVid) curVid = items.find(x => x.handle === curVid.handle) || curVid;
+  if (curVid) $('#tv-note').innerHTML = `${esc(curVid.title || curVid.name)}${curVid.embed === false ? ' · <b>this channel blocks embedding</b>' : ''} · <a href="https://www.youtube.com/${curVid.handle}/live" target="_blank" rel="noopener">Open on YouTube</a>${!curVid.v && curVid.vLast ? ' · <a href="#" id="alt-vid">Not playing? Try last known stream</a>' : ''}`;
+  const alt = $('#alt-vid'); if (alt) alt.onclick = e => { e.preventDefault(); play(curVid.vLast); };
   asof('tv', d.at, 'stream list', 90);
 }
-function play() {
+function play(forceV) {
   if (!curVid) return;
+  if (typeof forceV === 'string') { $('#player-slot').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${forceV}?autoplay=1&mute=1&playsinline=1&rel=0" title="live" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; return; }
   const src = curVid.v ? `https://www.youtube-nocookie.com/embed/${curVid.v}?autoplay=1&mute=1&playsinline=1&rel=0` : `https://www.youtube-nocookie.com/embed/live_stream?channel=${curVid.ch}&autoplay=1&mute=1&playsinline=1`;
   $('#player-slot').innerHTML = `<iframe src="${src}" title="${esc(curVid.name)} live" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
 }
-$('#playbtn').addEventListener('click', play);
+$('#playbtn').addEventListener('click', () => play());
 
 // ---------- calendar ----------
 function renderCal() {
