@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>World War AI Live: markets, war map, news</title>
+<meta name="description" content="Live markets, crypto, war and conflict map, satellite layers, news feeds, live TV and economic calendar. Runs in your browser from free public sources.">
+<meta name="theme-color" content="#070b12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WWAi Live">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icons/icon.svg" alt=""><div><b>WWAi Live</b><small id="clock">--:-- IST</small></div></div>
+  <div class="status">
+    <span id="mkt-status" class="pill">NSE …</span>
+    <span id="risk" class="pill" title="Heuristic risk gauge from headline severity, VIX, crude and gold moves">Risk …</span>
+    <span id="net" class="pill ok" title="Connection">●</span>
+    <button id="install" class="btn" hidden>Install app</button>
+  </div>
+</header>
+<div class="tape" id="tape" aria-label="Ticker"></div>
+
+<nav class="tabs" id="tabs">
+  <button data-v="markets" class="on">Markets</button>
+  <button data-v="crypto">Crypto</button>
+  <button data-v="news">News</button>
+  <button data-v="map">War map</button>
+  <button data-v="tv">Live TV</button>
+  <button data-v="cal">Calendar</button>
+</nav>
+
+<main id="grid">
+  <section class="panel on" id="p-markets" data-v="markets">
+    <div class="ph"><h2>Indices &amp; macro</h2><span class="asof" id="asof-markets">…</span></div>
+    <p class="note" id="mk-note">Delayed snapshot: refreshed about every 10 minutes from Yahoo Finance, plus each exchange's own delay. Not tick data.</p>
+    <div id="markets"></div>
+  </section>
+
+  <section class="panel" id="p-crypto" data-v="crypto">
+    <div class="ph"><h2>Crypto <span class="live-dot" id="ws-dot" title="Live stream"></span></h2><span class="asof" id="asof-crypto">…</span></div>
+    <p class="note" id="cr-note">Live ticks from Binance (USDT pairs) in your browser; CoinGecko every 60 s as backup.</p>
+    <div id="crypto" class="cards"></div>
+    <div class="fng" id="fng"></div>
+  </section>
+
+  <section class="panel" id="p-news" data-v="news">
+    <div class="ph"><h2>Live news</h2><span class="asof" id="asof-news">…</span></div>
+    <div class="filters" id="news-tabs">
+      <button data-c="all" class="on">All</button><button data-c="war">Geopolitics / war</button><button data-c="india">India markets</button><button data-c="global">Global</button><button data-c="crypto">Crypto</button>
+    </div>
+    <input id="news-q" type="search" placeholder="Filter headlines (e.g. Hormuz, RBI, Bitcoin)">
+    <ul id="news" class="news"></ul>
+  </section>
+
+  <section class="panel wide" id="p-map" data-v="map">
+    <div class="ph"><h2>War &amp; conflict map</h2><span class="asof" id="asof-map">…</span></div>
+    <p class="note">Pins are geo-tagged headlines (red = strikes/attacks, amber = military/sanctions). Switch to satellite or NASA layers with the layer button.</p>
+    <div id="map"></div>
+    <div id="choke" class="choke"></div>
+    <div class="links">Trackers (open in a new tab): <a href="https://globe.adsbexchange.com/" target="_blank" rel="noopener">ADS-B flights</a> · <a href="https://www.marinetraffic.com/" target="_blank" rel="noopener">MarineTraffic</a> · <a href="https://firms.modaps.eosdis.nasa.gov/map/" target="_blank" rel="noopener">NASA FIRMS fires</a> · <a href="https://liveuamap.com/" target="_blank" rel="noopener">Liveuamap</a></div>
+  </section>
+
+  <section class="panel" id="p-tv" data-v="tv">
+    <div class="ph"><h2>Live TV</h2><span class="asof" id="asof-tv">…</span></div>
+    <div class="filters" id="tv-chips"></div>
+    <div class="player"><div id="player-slot" class="ratio"><button class="playbtn" id="playbtn">▶ Tap to play live</button></div></div>
+    <p class="note" id="tv-note"></p>
+  </section>
+
+  <section class="panel" id="p-cal" data-v="cal">
+    <div class="ph"><h2>Economic calendar <small>(IST)</small></h2><span class="asof" id="asof-cal">…</span></div>
+    <div class="filters" id="cal-tabs"><button data-c="key" class="on">Key events</button><button data-c="all">All</button><button data-c="IN">India</button><button data-c="US">US</button></div>
+    <div id="cal"></div>
+  </section>
+</main>
+<footer class="foot">Read-only. Free public data: Binance, CoinGecko, alternative.me, Yahoo Finance (delayed), RSS feeds, TradingView calendar, OpenStreetMap, Esri, NASA GIBS, YouTube. Not trading advice. <span id="ver"></span></footer>
+<script src="vendor/leaflet.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
