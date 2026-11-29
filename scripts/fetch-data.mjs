@@ -161,6 +161,7 @@ async function videos() {
   for (const [grp, handle, name] of CHANNELS) {
     try {
       const h = await (await get(`https://www.youtube.com/${handle}/live`, { Cookie: 'CONSENT=YES+cb; SOCS=CAI' })).text();
+      if (process.env.CI && handle === '@AlJazeeraEnglish') console.log('yt-debug', h.length, (h.match(/<link rel="canonical"[^>]*>/) || [''])[0], (h.match(/<title>[^<]*<\/title>/) || [''])[0], (h.match(/"videoId":"[\w-]{11}"/g) || []).slice(0, 3).join(','), /isLiveNow":true/.test(h));
       if (!/watch\?v=/.test(h)) (errors.videos ||= []).push(`${handle}: no live id (len ${h.length}, ${dec((h.match(/<title>([^<]+)<\/title>/) || [])[1] || '').slice(0, 40)})`);
       const v = (h.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || [])[1];
       const ch = (h.match(/"(?:channelId|externalId)":"(UC[\w-]{22})"/) || [])[1];
