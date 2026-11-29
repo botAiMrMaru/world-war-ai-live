@@ -32,5 +32,6 @@ cd site && python3 -m http.server 8080
 
 ## Notes
 - Scheduled workflows can run a few minutes late at busy times. GitHub pauses them after 60 days without commits, so the workflow makes an empty keep-alive commit every ~40 days.
+- Live TV: YouTube hides the current live-stream id from GitHub's servers, so the app plays the last known 24/7 stream id saved in `site/data/videos.json` (these rarely change), with a link to the channel's live page. To refresh the ids, run `node scripts/fetch-data.mjs videos` on a normal computer and commit `site/data/videos.json`.
 - To change the key calendar dates, edit `KEY_EVENTS` in `scripts/fetch-data.mjs`.
 - Not trading advice.
