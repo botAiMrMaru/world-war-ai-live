@@ -161,6 +161,7 @@ async function videos() {
   for (const [grp, handle, name] of CHANNELS) {
     try {
       const h = await (await get(`https://www.youtube.com/${handle}/live`, { Cookie: 'CONSENT=YES+cb; SOCS=CAI' })).text();
+      if (!/watch\?v=/.test(h)) (errors.videos ||= []).push(`${handle}: no live id (len ${h.length}, ${dec((h.match(/<title>([^<]+)<\/title>/) || [])[1] || '').slice(0, 40)})`);
       const v = (h.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || [])[1];
       const ch = (h.match(/"(?:channelId|externalId)":"(UC[\w-]{22})"/) || [])[1];
       const live = /"isLive(?:Now|Content)":true/.test(h);
